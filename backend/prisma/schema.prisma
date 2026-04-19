@@ -1,0 +1,136 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  name      String
+  role      String   // teacher | parent | child
+  parentId  String?
+  parent    User?    @relation("ParentChild", fields: [parentId], references: [id])
+  children  User[]   @relation("ParentChild")
+  createdAt DateTime @default(now())
+
+  curricula    Curriculum[]
+  assignments  CurriculumAssignment[]
+  sessions     LearningSession[]
+  progress     NodeProgress[]
+  profile      ChildProfile?
+  memoryEntries ChildMemoryEntry[]
+}
+
+model Curriculum {
+  id          String   @id @default(uuid())
+  teacherId   String
+  teacher     User     @relation(fields: [teacherId], references: [id])
+  title       String
+  description String?
+  ageGroup    String?
+  scenario    String?  // Bối cảnh chung: "Đi siêu thị cùng Mochi"
+  aiRules     String?  // Luật & hướng dẫn chung cho AI xuyên suốt giáo trình
+  isPublic    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+
+  nodes       Node[]
+  sessions    LearningSession[]
+  assignments CurriculumAssignment[]
+}
+
+model Node {
+  id             String   @id @default(uuid())
+  curriculumId   String
+  curriculum     Curriculum @relation(fields: [curriculumId], references: [id], onDelete: Cascade)
+  parentId       String?
+  parent         Node?    @relation("NodeTree", fields: [parentId], references: [id])
+  children       Node[]   @relation("NodeTree")
+  title          String
+  description    String?  // Mô tả ngắn cho phụ huynh xem trên mind map
+  teachingGuide  String?  // 1-3 câu hướng dẫn AI dạy gì (chỉ có ở lesson)
+  nodeType       String   @default("topic") // "module" | "topic" | "lesson"
+  sortOrder      Int      @default(0)
+  createdAt      DateTime @default(now())
+
+  progress       NodeProgress[]
+  embedding      NodeEmbedding?
+}
+
+model NodeProgress {
+  id          String    @id @default(uuid())
+  childId     String
+  child       User      @relation(fields: [childId], references: [id])
+  nodeId      String
+  node        Node      @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  status      String    @default("locked") // "locked" | "available" | "in_progress" | "mastered"
+  attempts    Int       @default(0)
+  aiNotes     String?   // AI ghi chú nhận xét về bé ở node này
+  masteredAt  DateTime?
+  updatedAt   DateTime  @updatedAt
+
+  @@unique([childId, nodeId])
+}
+
+model CurriculumAssignment {
+  id           String   @id @default(uuid())
+  childId      String
+  child        User     @relation(fields: [childId], references: [id])
+  curriculumId String
+  curriculum   Curriculum @relation(fields: [curriculumId], references: [id])
+  assignedAt   DateTime @default(now())
+
+  @@unique([childId, curriculumId])
+}
+
+model LearningSession {
+  id            String   @id @default(uuid())
+  childId       String
+  child         User     @relation(fields: [childId], references: [id])
+  curriculumId  String
+  curriculum    Curriculum @relation(fields: [curriculumId], references: [id])
+  currentNodeId  String
+  sessionMemory  String?  // AI tóm tắt buổi học trước, để nhớ context khi bé quay lại
+  startedAt      DateTime @default(now())
+  lastActive     DateTime @default(now())
+}
+
+// ====== AGENT MEMORY ======
+
+model ChildProfile {
+  id             String   @id @default(cuid())
+  childId        String   @unique
+  child          User     @relation(fields: [childId], references: [id])
+  personality    String   @default("")  // AI tự ghi: "Nhút nhát, hay im khi gặp khó"
+  interests      String   @default("")  // AI tự ghi: "Thích T-Rex, thích màu xanh"
+  learningStyle  String   @default("")  // AI tự ghi: "Học nhanh qua lặp lại"
+  strengths      String   @default("")  // AI tự ghi: "Phát âm tốt"
+  weaknesses     String   @default("")  // AI tự ghi: "Mất tập trung sau 5 phút"
+  notableQuotes  String   @default("")  // Câu nói hay ho của bé
+  updatedAt      DateTime @updatedAt
+}
+
+model ChildMemoryEntry {
+  id          String   @id @default(cuid())
+  childId     String
+  child       User     @relation(fields: [childId], references: [id])
+  type        String   // "session_summary" | "observation" | "milestone"
+  content     String
+  mood        String?
+  lessonTitle String?
+  embedding   String?  // JSON array of floats — for semantic search over memory
+  createdAt   DateTime @default(now())
+}
+
+// ====== RAG EMBEDDINGS ======
+
+model NodeEmbedding {
+  id          String   @id @default(cuid())
+  nodeId      String   @unique
+  node        Node     @relation(fields: [nodeId], references: [id], onDelete: Cascade)
+  text        String   // Concatenated: title + description + teachingGuide
+  embedding   String   // JSON array of floats [0.1, -0.3, ...]
+  updatedAt   DateTime @updatedAt
+}

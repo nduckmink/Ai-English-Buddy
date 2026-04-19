@@ -1,0 +1,105 @@
+@import "tailwindcss";
+
+:root {
+  --mochi-purple: #7c3aed;
+  --mochi-pink: #ec4899;
+  --mochi-blue: #3b82f6;
+  --mochi-green: #10b981;
+  --mochi-orange: #f59e0b;
+  --mochi-red: #ef4444;
+}
+
+/* ---- Animations ---- */
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(1); opacity: 0.8; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@keyframes bounce-in {
+  0% { transform: scale(0.3); opacity: 0; }
+  50% { transform: scale(1.05); }
+  70% { transform: scale(0.95); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+@keyframes confetti-fall {
+  0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+}
+
+@keyframes thinking {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(5deg); }
+}
+
+@keyframes slide-up {
+  from { transform: translateY(20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.animate-float { animation: float 3s ease-in-out infinite; }
+.animate-pulse-ring { animation: pulse-ring 1.5s ease-out infinite; }
+.animate-bounce-in { animation: bounce-in 0.6s ease-out; }
+.animate-thinking { animation: thinking 0.8s ease-in-out infinite; }
+.animate-slide-up { animation: slide-up 0.4s ease-out; }
+
+/* ---- Chat bubble styles ---- */
+
+.chat-bubble-ai {
+  background: linear-gradient(135deg, #e0e7ff, #ede9fe);
+  border-radius: 20px 20px 20px 4px;
+}
+
+.chat-bubble-child {
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+  border-radius: 20px 20px 4px 20px;
+}
+
+/* ---- Mic button ---- */
+
+.mic-btn {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--mochi-purple), var(--mochi-pink));
+  box-shadow: 0 4px 24px rgba(124, 58, 237, 0.4);
+  transition: all 0.2s ease;
+}
+
+.mic-btn:hover {
+  transform: scale(1.08);
+  box-shadow: 0 6px 32px rgba(124, 58, 237, 0.5);
+}
+
+.mic-btn:active {
+  transform: scale(0.95);
+}
+
+.mic-btn.listening {
+  background: linear-gradient(135deg, var(--mochi-red), var(--mochi-orange));
+  box-shadow: 0 4px 24px rgba(239, 68, 68, 0.4);
+}
+
+/* ---- Progress stars ---- */
+
+.star-completed { color: var(--mochi-orange); }
+.star-current { color: var(--mochi-blue); animation: float 2s ease-in-out infinite; }
+.star-pending { color: #d1d5db; }
+
+/* ---- Node card ---- */
+
+.node-card {
+  transition: all 0.2s ease;
+  border: 2px solid transparent;
+}
+.node-card:hover {
+  border-color: var(--mochi-purple);
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(124, 58, 237, 0.15);
+}
