@@ -19,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="vi" className={`${nunito.variable} h-full`}>
+    <html lang="vi" className={`${nunito.variable} h-full`} suppressHydrationWarning>
       <body className="min-h-full font-[var(--font-nunito)] bg-gradient-to-br from-indigo-50 via-white to-purple-50" suppressHydrationWarning>
         {children}
       </body>

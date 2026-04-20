@@ -13,15 +13,15 @@ import { createLiveSessionRoute } from './routes/live-session.js';
 
 const app = new Hono();
 
+// WebSocket route — must be BEFORE cors middleware
+const injectWebSocket = createLiveSessionRoute(app);
+
 // Middleware
 app.use('*', cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:3000',
   credentials: true,
 }));
 app.use('*', logger());
-
-// WebSocket route (must be registered before basePath)
-const injectWebSocket = createLiveSessionRoute(app);
 
 // REST routes
 const api = new Hono();

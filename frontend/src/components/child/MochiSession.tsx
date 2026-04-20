@@ -21,6 +21,7 @@ export function MochiSession({ userId, curriculumId, curriculumTitle, onSessionE
   const [nodeTitle, setNodeTitle] = useState(curriculumTitle);
   const [progress, setProgress] = useState({ mastered: 0, total: 0 });
   const [isLoading, setIsLoading] = useState(true);
+  const [wsError, setWsError] = useState<string | null>(null);
   const [showCelebration, setShowCelebration] = useState(false);
   const [isComplete, setIsComplete] = useState(false);
   const [aiText, setAiText] = useState('');
@@ -62,16 +63,20 @@ export function MochiSession({ userId, curriculumId, curriculumTitle, onSessionE
 
   // Connect to BE WebSocket proxy
   useEffect(() => {
+    let mounted = true;
     const apiUrl = (process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001').replace(/^http/, 'ws');
     const ws = new WebSocket(`${apiUrl}/api/live-session?curriculumId=${curriculumId}&userId=${userId}`);
     wsRef.current = ws;
 
     ws.onopen = () => {
+      if (!mounted) return;
       console.log('Connected to Mochi BE proxy');
       setIsLoading(false);
+      setWsError(null);
     };
 
     ws.onmessage = (evt) => {
+      if (!mounted) return;
       try {
         const msg = JSON.parse(evt.data);
 
@@ -123,10 +128,22 @@ export function MochiSession({ userId, curriculumId, curriculumTitle, onSessionE
       } catch {}
     };
 
-    ws.onerror = (e) => console.error('WS Error:', e);
-    ws.onclose = () => console.log('WS Closed');
+    ws.onerror = () => {
+      if (!mounted) return;
+      console.error('WS connection failed');
+      setWsError('Không thể kết nối tới server.');
+      setIsLoading(false);
+    };
+    ws.onclose = (evt) => {
+      if (!mounted) return;
+      // 1000=normal, 1005=no status, 1006=abnormal (StrictMode cleanup)
+      if (evt.code !== 1000 && evt.code !== 1005 && evt.code !== 1006) {
+        setWsError('Mất kết nối. Thử lại sau.');
+      }
+    };
 
     return () => {
+      mounted = false;
       ws.close();
       wsRef.current = null;
     };
@@ -210,7 +227,7 @@ export function MochiSession({ userId, curriculumId, curriculumTitle, onSessionE
             <div className="flex-1 flex justify-center md:justify-start w-full md:w-auto min-w-[280px]">
                <div className="bg-white py-5 px-6 md:py-6 md:px-8 rounded-3xl shadow-lg relative z-10 w-full max-w-sm border-[4px] border-[#3D1A25]">
                   <p className="text-[#3D1A25] font-extrabold text-xl md:text-2xl leading-relaxed">
-                    {isLoading ? 'Đang kết nối...' : aiText || "..."}
+                    {wsError ? wsError : isLoading ? 'Đang kết nối...' : aiText || "..."}
                   </p>
                   <div className="hidden md:block absolute top-1/2 -left-3.5 -mt-3 w-6 h-6 bg-white rotate-45 transform origin-center border-b-[4px] border-l-[4px] border-[#3D1A25]"></div>
                   <div className="md:hidden absolute -top-3.5 left-1/2 -ml-3 w-6 h-6 bg-white rotate-45 transform origin-center border-t-[4px] border-l-[4px] border-[#3D1A25]"></div>
