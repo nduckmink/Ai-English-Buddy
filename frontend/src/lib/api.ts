@@ -115,6 +115,9 @@ export interface MindMapNode {
   description?: string;
   nodeType: 'module' | 'topic' | 'lesson';
   status: 'locked' | 'available' | 'in_progress' | 'mastered';
+  attempts: number;
+  aiNotes: string | null;
+  masteredAt: string | null;
   children: MindMapNode[];
 }
 

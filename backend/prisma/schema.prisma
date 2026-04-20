@@ -51,6 +51,11 @@ model Node {
   title          String
   description    String?  // Mô tả ngắn cho phụ huynh xem trên mind map
   teachingGuide  String?  // 1-3 câu hướng dẫn AI dạy gì (chỉ có ở lesson)
+  goal           String?  // Mục tiêu cần đạt để tính mastered (VD: "Bé phát âm đúng Apple và biết nghĩa")
+  goalRubric     String?  // JSON structured rubric: { checkpoints: [...], requireAll: true }
+  maxAttempts    Int      @default(5)  // Số lần thử tối đa trước khi chuyển remedial
+  remedialNodeId String?  // ID bài dễ hơn khi bé fail quá maxAttempts
+  scenario       String?  // Bối cảnh riêng cho module (VD: "đi siêu thị"), fallback về Curriculum.scenario
   nodeType       String   @default("topic") // "module" | "topic" | "lesson"
   sortOrder      Int      @default(0)
   createdAt      DateTime @default(now())
@@ -68,6 +73,7 @@ model NodeProgress {
   status      String    @default("locked") // "locked" | "available" | "in_progress" | "mastered"
   attempts    Int       @default(0)
   aiNotes     String?   // AI ghi chú nhận xét về bé ở node này
+  struggles   String?   // JSON array: ["pronunciation of /æ/", "confuses with Orange"]
   masteredAt  DateTime?
   updatedAt   DateTime  @updatedAt
 

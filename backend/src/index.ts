@@ -9,8 +9,9 @@ import { userRoutes } from './routes/users.js';
 import { liveTokenRoutes } from './routes/live-token.js';
 import { curriculaRoutes } from './routes/curricula.js';
 import { agentToolRoutes } from './routes/agent-tools.js';
+import { createLiveSessionRoute } from './routes/live-session.js';
 
-const app = new Hono().basePath('/api');
+const app = new Hono();
 
 // Middleware
 app.use('*', cors({
@@ -19,21 +20,27 @@ app.use('*', cors({
 }));
 app.use('*', logger());
 
-// Routes (v2 — mind map architecture)
-app.route('/progress', progressRoutes);
-app.route('/users', userRoutes);
-app.route('/live-token', liveTokenRoutes);
-app.route('/curricula', curriculaRoutes);
-app.route('/agent', agentToolRoutes);
+// WebSocket route (must be registered before basePath)
+const injectWebSocket = createLiveSessionRoute(app);
 
-// Health check
-app.get('/health', (c) => c.json({ status: 'ok', time: new Date().toISOString() }));
+// REST routes
+const api = new Hono();
+api.route('/progress', progressRoutes);
+api.route('/users', userRoutes);
+api.route('/live-token', liveTokenRoutes);
+api.route('/curricula', curriculaRoutes);
+api.route('/agent', agentToolRoutes);
+api.get('/health', (c) => c.json({ status: 'ok', time: new Date().toISOString() }));
+
+app.route('/api', api);
 
 // Start server
 const port = parseInt(process.env.PORT || '3001');
 
-console.log(`\n🤖 Mochi API Server v2`);
+console.log(`\n🤖 Mochi API Server v3`);
 console.log(`   http://localhost:${port}/api`);
+console.log(`   WebSocket: ws://localhost:${port}/api/live-session`);
 console.log(`   Health: http://localhost:${port}/api/health\n`);
 
-serve({ fetch: app.fetch, port });
+const server = serve({ fetch: app.fetch, port });
+injectWebSocket(server);
