@@ -20,7 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="vi" className={`${nunito.variable} h-full`}>
-      <body className="min-h-full font-[var(--font-nunito)] bg-gradient-to-br from-indigo-50 via-white to-purple-50">
+      <body className="min-h-full font-[var(--font-nunito)] bg-gradient-to-br from-indigo-50 via-white to-purple-50" suppressHydrationWarning>
         {children}
       </body>
     </html>
